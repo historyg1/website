@@ -63,7 +63,7 @@ function signup(g) {
 let annual = false;
 let displayedMonth = "";
 const calendarPhoto = 1 + Math.floor(Math.random() * 6);
-document.querySelector(".calendar-photo").style.backgroundImage = 'url("photos/catalog-' + calendarPhoto + '.jpg")';
+document.querySelector(".calendar-photo").style.setProperty("--calendar-image", 'url("photos/catalog-' + calendarPhoto + '.jpg")');
 let dateFilter = "";
 const monthLabel = new Intl.DateTimeFormat("ru-RU", {month:"long", year:"numeric"});
 const pad = number => String(number).padStart(2,"0");

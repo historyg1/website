@@ -71,12 +71,20 @@ article p { color: var(--muted); margin: 5px 0 14px; }
 #cards article p + p { color: var(--ink); font-weight: 400; }
 article .actions,.catalog article .btn { margin-top: auto; }
 .catalog article .btn { align-self: flex-start; }
-#calendar { width: 100%; overflow: hidden; }
-.calendar-panel { min-width: 0; padding: clamp(12px, 2vw, 22px); }
+#calendar { --calendar-inset: clamp(12px, 2vw, 22px); width: 100%; overflow: hidden; }
+.calendar-panel { min-width: 0; padding: var(--calendar-inset); }
 .calendar-photo { display: none; }
 @media (min-width: 1025px) {
   #calendar:not([hidden]) { display: grid; grid-template-columns: minmax(400px, 43%) 1fr; }
-  .calendar-photo { display: block; background-position: center; background-size: cover; }
+  .calendar-photo {
+    display: grid;
+    padding: 15px;
+  }
+  .calendar-photo::before {
+    content: "";
+    border-radius: 11px;
+    background: var(--calendar-image) center / cover no-repeat;
+  }
 }
 #days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); grid-template-rows: auto repeat(6, 42px); text-align: center; gap: 3px; margin-block: 12px; }
 small,#days small { color: var(--muted); }
@@ -128,5 +136,7 @@ textarea { min-height: 90px; }
   .footer-docs { align-items: flex-start; flex-direction: column; }
 }
 .month-arrows { display: flex; gap: 6px; margin-inline-start: auto; }
-.month-arrows button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 20px; }
-.month-arrows button:is(:hover,:focus-visible) { background: var(--accent); border-color: var(--accent); color: white; }
+.month-arrows button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; color: var(--accent); }
+.month-arrows button::before { content: ""; width: 8px; height: 8px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: translateX(-2px) rotate(45deg); }
+#prevMonth::before { transform: translateX(2px) rotate(-135deg); }
+.month-arrows button:is(:hover,:focus-visible) { background: var(--accent); border-color: var(--accent); color: #def1ff; }
