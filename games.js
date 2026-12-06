@@ -48,5 +48,15 @@ window.schedule = [
     "price": 3000,
     "photo": "photos/game-4.jpg",
     "description": "Создайте торговый дом, отправляйте грузы между портами и договаривайтесь о ценах с другими игроками."
+  },
+  {
+    "title": "ХУЙ",
+    "date": "2026-12-16",
+    "time": "11:11",
+    "city": "Москва",
+    "price": 1,
+    "photo": "photos/uploads/1796585326530-3befa1e4-b733-479c-ac70-e1e9af9fe953.jpg",
+    "description": "Ебать лох",
+    "id": "2bb42247-72a1-494a-a9b5-e334a630cf62"
   }
 ];
