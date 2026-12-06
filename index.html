@@ -1,122 +1,19 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111019">
-  <title>Тима йоу — пробная страница</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, sans-serif;
-      color: #faf8ff;
-      background: #111019;
-    }
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расписание · Исторические игры</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ea;color:#24392f;font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:32px 20px}header,nav,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #ccc8bd;padding-bottom:16px}h1,h2{font-family:Georgia,serif;line-height:1.15}h1{font-size:clamp(36px,6vw,60px);margin:38px 0 20px}nav{margin-bottom:20px}button,select,input,textarea{font:inherit;border:1px solid #bcbeb4;border-radius:7px;padding:8px 12px;background:white;color:inherit}button{cursor:pointer}button:hover{border-color:#254b39}button.primary{background:#294a39;color:white}button:focus-visible{outline:3px solid #b3711c}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}article,dialog{background:white;border:1px solid #dbd8cf;border-radius:12px;padding:17px}article{display:flex;flex-direction:column}article h2{margin:14px 0 0}article .actions{margin-top:auto}img{width:100%;aspect-ratio:2.12;object-fit:cover;border-radius:7px}small{color:#526055}dialog{width:min(490px,95vw);max-height:88vh;overflow:auto;color:inherit}dialog::backdrop{background:#14251fc4}dialog form,label{display:grid;gap:6px}dialog form{gap:12px}textarea{min-height:90px}footer{margin:28px 0}#notice{color:#794000}#editor{margin-bottom:18px}button:disabled{opacity:.6}
+</style><link rel="stylesheet" href="site.css"><main><header class="site-header"><strong class="site-brand"><a href="index.html"><img src="photos/logo.svg" width="50" height="30" alt="На главную — расписание игр"></a>ИСТОРИЧЕСКИЕ ИГРЫ</strong><nav aria-label="Основная навигация"><a href="index.html" aria-current="page">Расписание</a><a href="catalog.html">Наши игры</a><a href="parents.html">Родителям</a></nav></header>
+<section class="game-intro"><h1>История, которую<br>создаёшь ты</h1>
+<p>Возглавьте государство, ведите переговоры и принимайте решения, от которых зависит ход истории. Наши игры проходят вживую за большим столом с исторической картой и миниатюрами.</p>
+<a class="btn" href="how-to-play.html">Как проходят игры</a></section>
+<h2 class="schedule-title" id="schedule">Расписание</h2>
+<nav aria-label="Настройки расписания"><button id="upcoming">Ближайшие игры</button><button id="annual">Календарь на год</button><select id="city" aria-label="Город"></select></nav>
+<section id="calendar" hidden aria-label="Календарь игр"><div class="calendar-controls">
+<select id="year" aria-label="Год"></select><select id="month" aria-label="Месяц"></select></div>
+<div id="days"></div><div class="calendar-controls"><button id="fullMonth">Весь месяц</button><button id="fullYear">Весь год</button></div></section>
+<div id="editor"></div><div id="cards"></div></main><script src="footer.js"></script>
+<dialog id="modal" aria-labelledby="heading"><h2 id="heading"></h2><div id="body"></div><p id="notice" role="status"></p><button id="closeModal">Закрыть</button></dialog>
+<script src="games.js"></script><script src="app.js"></script></html>
 
-    * { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      background: radial-gradient(ellipse at 86% 28%, #312056, transparent 56%);
-    }
-
-    .page {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      min-height: 100vh;
-      min-height: 100svh;
-      max-width: 1280px;
-      margin-inline: auto;
-      padding: clamp(24px, 5vw, 72px);
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      gap: .65rem;
-      font-weight: 750;
-    }
-
-    header::before {
-      content: "";
-      width: .65rem;
-      height: .65rem;
-      border-radius: 50%;
-      background: #d7ff88;
-      box-shadow: 0 0 18px #d7ff8870;
-    }
-
-    main {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      align-items: center;
-      gap: clamp(28px, 5vw, 80px);
-      padding-block: clamp(48px, 8vw, 112px);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(3rem, 8vw, 7.5rem);
-      line-height: .94;
-      letter-spacing: -.075em;
-    }
-
-    h1 span { color: #d7ff88; }
-
-    p {
-      max-width: 32ch;
-      margin: 1.4rem 0 0;
-      color: #d0c8e1;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      line-height: 1.6;
-    }
-
-    .visual {
-      display: grid;
-      place-items: center;
-      aspect-ratio: 1;
-      border: 1px solid #bca3ff40;
-      border-radius: 24px;
-      overflow: hidden;
-      background:
-        repeating-linear-gradient(90deg, #c8b3ff17 0 1px, transparent 1px 32px),
-        repeating-linear-gradient(0deg, #c8b3ff17 0 1px, transparent 1px 32px),
-        radial-gradient(circle, #4a2a82, #171025 75%);
-    }
-
-    .orb {
-      width: 63%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 34% 27%,
-        #fbffdb, #d7ff88 18%, #9569ff 48%, #472473 68%, #1b112c 80%);
-      box-shadow: 0 0 64px #a987ff60, inset -5px -5px 16px #c58eff50;
-    }
-
-    footer {
-      border-top: 1px solid #c8b3ff36;
-      padding-top: 1rem;
-      color: #bfb4d0;
-      font-size: .875rem;
-    }
-
-    @media (max-width: 680px) {
-      main { grid-template-columns: 1fr; }
-      .visual { width: min(100%, 360px); }
-    }
-  </style>
-</head>
-<body>
-  <div class="page">
-    <header>Тима йоу</header>
-    <main>
-      <div>
-        <h1>Погнали<span>!</span></h1>
-        <p>Это первая версия сайта. С неё начнём собирать всё остальное.</p>
-      </div>
-      <div class="visual" aria-hidden="true"><div class="orb"></div></div>
-    </main>
-    <footer>Пробная страница</footer>
-  </div>
-</body>
-</html>

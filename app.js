@@ -1,0 +1,199 @@
+"use strict";
+const $ = id => document.getElementById(id);
+const repo = "https://api.github.com/repos/historyg1/website";
+let games = window.schedule, token = "", sha = "", branch = "";
+function el(tag, value) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+function button(title, action, primary=false) {
+  const b = el("button", title);
+  b.type = "button";
+  b.onclick = action;
+  if (primary) b.className = "primary";
+  return b;
+}
+function openBox(title) {
+  $("heading").textContent = title;
+  $("body").replaceChildren();
+  $("notice").textContent = "";
+  if (!$("modal").open) $("modal").showModal();
+}
+$("closeModal").onclick = () => $("modal").close();
+function when(g) {
+  return new Date(g.date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+" · "+g.time+" · "+g.city;
+}
+function price(g) {return Number(g.price).toLocaleString("ru-RU")+" ₽";}
+function photo(g) {
+  const img = el("img"); img.alt = "Иллюстрация к игре «"+g.title+"»";
+  img.src = g.photo; return img;
+}
+function details(g) {
+  openBox(g.title);
+  $("body").append(photo(g),el("p",g.description),el("p",when(g)),el("p",price(g)),button("Записаться",()=>signup(g),true));
+}
+function field(form, caption, name, value="", type="text") {
+  const label = el("label",caption);
+  const input = el(type==="textarea"?"textarea":"input");
+  if(type!=="textarea") input.type = type;
+  input.name=name; input.value=value; input.required=true;
+  label.append(input); form.append(label); return input;
+}
+function signup(g) {
+  openBox("Запись на игру «"+g.title+"»");
+  const key="historical-games:booking:"+g.id;
+  const form=el("form");
+  $("body").append(el("p",when(g)+" · "+price(g)),el("p","Пробная запись хранится в этом браузере. Организатор её не получает."),form);
+  try {
+    if(localStorage.getItem(key)){
+      form.append(el("p","Вы записаны в этом браузере."),button("Отменить запись",()=>{localStorage.removeItem(key); signup(g);}));
+      return;
+    }
+  } catch { $("notice").textContent="Хранилище браузера недоступно."; return; }
+  const name=field(form,"Имя участника","name");
+  form.append(el("button","Подтвердить запись"));
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(!name.value.trim()){name.focus();return;}
+    try {localStorage.setItem(key,name.value.trim());signup(g);}
+    catch {$("notice").textContent="Не удалось сохранить запись.";}
+  };
+}
+let annual = false;
+let displayedMonth = "";
+let dateFilter = "";
+const monthLabel = new Intl.DateTimeFormat("ru-RU", {month:"long", year:"numeric"});
+const pad = number => String(number).padStart(2,"0");
+function drawCalendar(events, today) {
+  if (!displayedMonth) {
+    const first = events.find(g => g.date >= today) || events[0];
+    displayedMonth = (first?.date || today).slice(0,7);
+  }
+  const [year, month] = displayedMonth.split("-").map(Number);
+  const years = new Set([today.slice(0,4), String(year), ...games.map(g => g.date.slice(0,4))]);
+  $("year").replaceChildren(...Array.from(years).sort().map(y => new Option(y,y)));
+  $("year").value = String(year);
+  $("month").replaceChildren(...Array.from({length:12}, (_,i) =>
+    new Option(new Date(year,i,1).toLocaleString("ru-RU",{month:"long"}),pad(i+1))));
+  $("month").value = pad(month);
+  $("fullYear").setAttribute("aria-pressed",String(!dateFilter));
+  $("fullMonth").setAttribute("aria-pressed",String(dateFilter===displayedMonth));
+  const days = $("days");
+  days.replaceChildren(...["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d => el("small",d)));
+  const offset = (new Date(year, month-1, 1).getDay()+6)%7;
+  for(let i=0;i<offset;i++) days.append(el("span"));
+  const dates = new Set(events.map(g => g.date));
+  for(let day=1;day<=new Date(year,month,0).getDate();day++){
+    const date = displayedMonth+"-"+pad(day);
+    const cell = button(day,()=>{dateFilter=date;render();$("days").querySelector('[aria-pressed="true"]').focus();},date===dateFilter);
+    cell.setAttribute("aria-pressed",String(date===dateFilter));
+    cell.setAttribute("aria-label",date+(dates.has(date)?" — есть игры":""));
+    if(dates.has(date)) cell.classList.add("has-games");
+    days.append(cell);
+  }
+}
+function render() {
+  const chosen=$("city").value;
+  $("city").replaceChildren(new Option("Все города",""),...Array.from(new Set(games.map(g=>g.city))).sort().map(c=>new Option(c,c)));
+  $("city").value=chosen;
+  $("cards").replaceChildren();
+  const events = games.filter(g => !$("city").value || g.city === $("city").value)
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const now = new Date();
+  const today = now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  $("calendar").hidden = !annual;
+  $("cards").classList.toggle("year-list",annual);
+  for(const [id,active] of [["annual",annual],["upcoming",!annual]]){
+    $(id).setAttribute("aria-pressed",String(active));
+    $(id).classList.toggle("primary",active);
+  }
+  if(annual) drawCalendar(events,today);
+  let lastMonth = "";
+  for(const g of events){
+    if(annual){
+      if(!g.date.startsWith(dateFilter || displayedMonth.slice(0,4))) continue;
+      const month = g.date.slice(0,7);
+      if(month!==lastMonth) $("cards").append(el("h3",monthLabel.format(new Date(g.date+"T12:00:00"))));
+      lastMonth = month;
+      const row = el("article");
+      const date = new Date(g.date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+      row.append(el("small",date+" · "+g.time),el("strong",g.title),el("span",g.city),el("small",price(g)),button("Подробнее",()=>details(g)));
+      if(token) row.append(button("Редактировать",()=>edit(g)));
+      $("cards").append(row);
+      continue;
+    }
+    if(g.date < today) continue;
+    const card=el("article"), actions=el("div");
+    actions.className="actions";
+    actions.append(button("Подробнее",()=>details(g)),button("Записаться",()=>signup(g),true));
+    if(token) actions.append(button("Редактировать",()=>edit(g)));
+    card.append(photo(g),el("h2",g.title),el("p",when(g)),el("p",price(g)),actions);
+    $("cards").append(card);
+  }
+  if(!$("cards").childElementCount)$("cards").append(el("p","На выбранные даты игр нет."));
+  $("admin").textContent=token?"Выйти":"администраторам";
+  $("editor").replaceChildren();
+  if(token)$("editor").append(button("Добавить игру",()=>edit({})));
+}
+$("city").onchange=()=>{if(!dateFilter) displayedMonth=""; render();};
+$("annual").onclick=()=>{annual=true;render();};
+$("upcoming").onclick=()=>{annual=false;render();};
+$("year").onchange=()=>{displayedMonth=$("year").value+"-"+$("month").value;dateFilter="";render();};
+$("month").onchange=()=>{displayedMonth=$("year").value+"-"+$("month").value;dateFilter=displayedMonth;render();};
+$("fullYear").onclick=()=>{dateFilter="";render();};
+$("fullMonth").onclick=()=>{dateFilter=displayedMonth;render();};
+async function api(path,credential,options={}) {
+  const r=await fetch(repo+path,{...options,cache:"no-store",headers:{Authorization:"Bearer "+credential,"Content-Type":"application/json"}});
+  if(!r.ok)throw Error(r.status===409?"Расписание уже изменилось. Войдите снова и повторите правку.":"GitHub отклонил запрос ("+r.status+"). Проверьте доступ к репозиторию.");
+  return r.json();
+}
+$("admin").onclick=event=>{
+  event.preventDefault();
+  if(token){token="";render();return;}
+  openBox("Вход администратора");
+  const form=el("form");
+  $("body").append(el("p","Используйте токен GitHub для historyg1/website с правом Contents: Read and write. Аккаунт должен быть администратором репозитория. Токен действует в этой вкладке до выхода."),form);
+  const input=field(form,"Токен GitHub","token","","password");
+  input.autocomplete="off";
+  const submit=el("button","Войти");form.append(submit);
+  form.onsubmit=async e=>{
+    e.preventDefault();submit.disabled=true;
+    try{
+      const credential=input.value.trim(), info=await api("",credential);
+      if(!info.permissions?.admin)throw Error("Вход доступен администраторам репозитория.");
+      const file=await api("/contents/games.js?ref="+encodeURIComponent(info.default_branch),credential);
+      const raw=new TextDecoder().decode(Uint8Array.from(atob(file.content),c=>c.charCodeAt(0)));
+      const data=JSON.parse(raw.trim().replace(/^window\.schedule\s*=\s*/,"").replace(/;$/,""));
+      games=data;sha=file.sha;branch=info.default_branch;token=credential;
+      input.value="";$("modal").close();render();
+    }catch(err){$("notice").textContent=err.message;}finally{submit.disabled=false;}
+  };
+};
+function edit(g){
+  openBox(g.id?"Изменить игру":"Добавить игру");
+  const form=el("form");$("body").append(form);
+  for(const [key,label,type] of [["title","Название"],["date","Дата","date"],["time","Время","time"],["city","Город"],["price","Цена в рублях","number"],["photo","Путь к фото или ссылка HTTPS"],["description","Описание","textarea"]]){
+    const input=field(form,label,key,g[key]??"",type);
+    if(key==="price")input.min=0;
+  }
+  form.append(el("button","Сохранить расписание"));
+  async function save(next){
+    const content="window.schedule = "+JSON.stringify(next,null,2)+";\n";
+    form.inert=true;
+    try{
+      const encoded=btoa(Array.from(new TextEncoder().encode(content),v=>String.fromCharCode(v)).join(""));
+      const result=await api("/contents/games.js",token,{method:"PUT",body:JSON.stringify({message:"Обновить расписание игр",content:encoded,branch,sha})});
+      sha=result.content.sha;games=next;$("modal").close();render();
+    }catch(err){$("notice").textContent=err.message;}finally{form.inert=false;}
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const item={...Object.fromEntries(new FormData(form)),id:g.id||crypto.randomUUID()};
+    item.price=Number(item.price);
+    save(g.id?games.map(old=>old.id===g.id?item:old):[...games,item]);
+  };
+  if(g.id)form.append(button("Удалить игру",()=>{if(confirm("Удалить «"+g.title+"» из общего расписания?"))save(games.filter(old=>old.id!==g.id));}));
+}
+render();
+if (location.hash === "#admin") $("admin").click();
