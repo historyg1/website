@@ -27,6 +27,19 @@ function openBox(title) {
   if (!$("modal").open) $("modal").showModal();
 }
 $("closeModal").onclick = () => $("modal").close();
+const modal = $("modal");
+function onBackdrop(event) {
+  const bounds = modal.getBoundingClientRect();
+  return event.target === modal && (event.clientX < bounds.left || event.clientX > bounds.right ||
+    event.clientY < bounds.top || event.clientY > bounds.bottom);
+}
+let pressedOutside = false;
+modal.onpointerdown = event => { pressedOutside = onBackdrop(event); };
+modal.onclick = event => {
+  if (pressedOutside && onBackdrop(event) && !$("closeModal").disabled) modal.close();
+  pressedOutside = false;
+};
+modal.oncancel = event => { if ($("closeModal").disabled) event.preventDefault(); };
 function when(g) {
   return new Date(g.date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+" · "+g.time+" · "+g.city;
 }
@@ -271,11 +284,12 @@ function edit(g){
       });
     }
   }
-  form.append(el("button","Сохранить расписание"));
-  async function save(next){
-    form.inert=true;
+  form.append(el("button",g.id?"Сохранить расписание":"Создать расписание"));
+  async function save(next, deleting=false){
+    $("body").inert=true;
+    $("closeModal").disabled=true;
     try{
-      if(photoFile){
+      if(photoFile && !deleting){
         photoStatus.textContent="Загружаю фото в репозиторий…";
         const extension={ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" }[photoFile.type];
         const path="photos/uploads/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;
@@ -288,7 +302,7 @@ function edit(g){
       const encoded=btoa(Array.from(new TextEncoder().encode(content),v=>String.fromCharCode(v)).join(""));
       const result=await api("/contents/games.js",token,{method:"PUT",body:JSON.stringify({message:"Обновить расписание игр",content:encoded,branch,sha})});
       sha=result.content.sha;games=next;$("modal").close();render();
-    }catch(err){$("notice").textContent=err.message;}finally{form.inert=false;}
+    }catch(err){$("notice").textContent=err.message;}finally{$("body").inert=false;$("closeModal").disabled=false;}
   }
   form.onsubmit=e=>{
     e.preventDefault();
@@ -300,7 +314,25 @@ function edit(g){
     if(photoFile)item.photo="";
     save(g.id?games.map(old=>old.id===g.id?item:old):[...games,item]);
   };
-  if(g.id)form.append(button("Удалить игру",()=>{if(confirm("Удалить «"+g.title+"» из общего расписания?"))save(games.filter(old=>old.id!==g.id));}));
+  if(g.id){
+    const remove = button("Удалить игру",()=>{
+      openBox("Подтвердите");
+      const actions = el("div");
+      actions.className = "actions";
+      const confirmDelete = button("Удалить",()=>save(games.filter(old=>old.id!==g.id),true));
+      confirmDelete.className = "danger";
+      const cancel = button("Отменить",()=>{
+        openBox("Изменить игру");
+        $("body").append(form);
+        remove.focus();
+      });
+      actions.append(confirmDelete,cancel);
+      $("body").append(el("p","Вы точно хотите удалить «"+g.title+"» из общего расписания?"),actions);
+      cancel.focus();
+    });
+    remove.className = "danger";
+    form.append(remove);
+  }
 }
 render();
 if (location.hash === "#admin") $("admin").click();

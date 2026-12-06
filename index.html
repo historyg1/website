@@ -2,17 +2,17 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Расписание · Исторические игры</title>
 <link rel="stylesheet" href="site.css"><main><header class="site-header"><strong class="site-brand"><a href="index.html"><img src="photos/logo.svg" width="50" height="30" alt="На главную — расписание игр"></a>ИСТОРИЧЕСКИЕ ИГРЫ</strong><nav aria-label="Основная навигация"><a href="index.html" aria-current="page">Расписание</a><a href="catalog.html">Наши игры</a><a href="parents.html">Родителям</a></nav></header>
-<section class="game-intro"><h1>История, которую<br>создаёшь ты</h1>
+<section class="game-intro"><div class="intro-copy"><h1>История, которую<br>создаёшь ты</h1>
 <p>Возглавьте государство, ведите переговоры и принимайте решения, от которых зависит ход истории. Наши игры проходят вживую за большим столом с исторической картой и миниатюрами.</p>
-<a class="btn" href="how-to-play.html">Как проходят игры</a></section>
+<a class="btn" href="how-to-play.html">Как проходят игры</a></div><img class="intro-photo" src="photos/catalog-1.jpg" alt="Игровое поле с миниатюрами"></section>
 <h2 class="schedule-title" id="schedule">Расписание</h2>
-<nav aria-label="Настройки расписания"><button id="upcoming">Ближайшие игры</button><button id="annual">Календарь на год</button><select id="city" aria-label="Город"></select></nav>
+<nav aria-label="Настройки расписания"><div class="view-switch"><button id="upcoming">Ближайшие игры</button><button id="annual">Календарь на год</button></div><select id="city" aria-label="Город"></select></nav>
 <section id="calendar" hidden aria-label="Календарь игр"><div class="calendar-panel"><div class="calendar-controls">
 <select id="year" aria-label="Год"></select><select id="month" aria-label="Месяц"></select></div>
 <div id="days"></div><div class="calendar-controls"><button id="fullMonth">Весь месяц</button><button id="fullYear">Весь год</button>
 <div class="month-arrows"><button id="prevMonth" aria-label="Предыдущий месяц"></button><button id="nextMonth" aria-label="Следующий месяц"></button></div></div></div><div class="calendar-photo" aria-hidden="true"></div></section>
 <div id="editor"></div><div id="cards"></div></main><script src="footer.js"></script><script defer src="typography.js"></script>
-<dialog id="modal" aria-labelledby="heading"><h2 id="heading"></h2><div id="body"></div><p id="notice" role="status"></p><button id="closeModal">Закрыть</button></dialog>
+<dialog id="modal" aria-labelledby="heading"><div class="modal-heading"><h2 id="heading"></h2><button id="closeModal" type="button" aria-label="Закрыть">×</button></div><div id="body"></div><p id="notice" role="status"></p></dialog>
 <script src="games.js"></script><script src="app.js"></script></html>
 
 
