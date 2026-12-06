@@ -62,6 +62,8 @@ function signup(g) {
 }
 let annual = false;
 let displayedMonth = "";
+const calendarPhoto = 1 + Math.floor(Math.random() * 6);
+document.querySelector(".calendar-photo").style.backgroundImage = 'url("photos/catalog-' + calendarPhoto + '.jpg")';
 let dateFilter = "";
 const monthLabel = new Intl.DateTimeFormat("ru-RU", {month:"long", year:"numeric"});
 const pad = number => String(number).padStart(2,"0");
@@ -132,7 +134,7 @@ function render() {
     $("cards").append(card);
   }
   if(!$("cards").childElementCount)$("cards").append(el("p","На выбранные даты игр нет."));
-  $("admin").textContent=token?"Выйти":"администраторам";
+  $("admin").textContent=token?"Выйти":"Администраторам";
   $("editor").replaceChildren();
   if(token)$("editor").append(button("Добавить игру",()=>edit({})));
 }
@@ -143,6 +145,15 @@ $("year").onchange=()=>{displayedMonth=$("year").value+"-"+$("month").value;date
 $("month").onchange=()=>{displayedMonth=$("year").value+"-"+$("month").value;dateFilter=displayedMonth;render();};
 $("fullYear").onclick=()=>{dateFilter="";render();};
 $("fullMonth").onclick=()=>{dateFilter=displayedMonth;render();};
+function shiftMonth(step) {
+  const [year, month] = displayedMonth.split("-").map(Number);
+  const target = new Date(year, month - 1 + step, 1);
+  displayedMonth = target.getFullYear() + "-" + pad(target.getMonth() + 1);
+  dateFilter = displayedMonth;
+  render();
+}
+$("prevMonth").onclick = () => shiftMonth(-1);
+$("nextMonth").onclick = () => shiftMonth(1);
 async function api(path,credential,options={}) {
   const r=await fetch(repo+path,{...options,cache:"no-store",headers:{Authorization:"Bearer "+credential,"Content-Type":"application/json"}});
   if(!r.ok)throw Error(r.status===409?"Расписание уже изменилось. Войдите снова и повторите правку.":"GitHub отклонил запрос ("+r.status+"). Проверьте доступ к репозиторию.");

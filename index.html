@@ -7,9 +7,10 @@
 <a class="btn" href="how-to-play.html">Как проходят игры</a></section>
 <h2 class="schedule-title" id="schedule">Расписание</h2>
 <nav aria-label="Настройки расписания"><button id="upcoming">Ближайшие игры</button><button id="annual">Календарь на год</button><select id="city" aria-label="Город"></select></nav>
-<section id="calendar" hidden aria-label="Календарь игр"><div class="calendar-controls">
+<section id="calendar" hidden aria-label="Календарь игр"><div class="calendar-panel"><div class="calendar-controls">
 <select id="year" aria-label="Год"></select><select id="month" aria-label="Месяц"></select></div>
-<div id="days"></div><div class="calendar-controls"><button id="fullMonth">Весь месяц</button><button id="fullYear">Весь год</button></div></section>
+<div id="days"></div><div class="calendar-controls"><button id="fullMonth">Весь месяц</button><button id="fullYear">Весь год</button>
+<div class="month-arrows"><button id="prevMonth" aria-label="Предыдущий месяц">&lt;</button><button id="nextMonth" aria-label="Следующий месяц">&gt;</button></div></div></div><div class="calendar-photo" aria-hidden="true"></div></section>
 <div id="editor"></div><div id="cards"></div></main><script src="footer.js"></script>
 <dialog id="modal" aria-labelledby="heading"><h2 id="heading"></h2><div id="body"></div><p id="notice" role="status"></p><button id="closeModal">Закрыть</button></dialog>
 <script src="games.js"></script><script src="app.js"></script></html>
