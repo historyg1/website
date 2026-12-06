@@ -1,5 +1,11 @@
 "use strict";
 const $ = id => document.getElementById(id);
+const introToggle = $("intro-toggle");
+introToggle.onclick = () => {
+  const details = $("intro-details");
+  details.hidden = !details.hidden;
+  introToggle.setAttribute("aria-expanded", String(!details.hidden));
+};
 const repo = "https://api.github.com/repos/historyg1/website";
 let games = window.schedule, token = "", sha = "", branch = "";
 function el(tag, value) {

@@ -4,7 +4,12 @@
 <link rel="stylesheet" href="site.css"><main><header class="site-header"><strong class="site-brand"><a href="index.html"><img src="photos/logo.svg" width="50" height="30" alt="На главную — расписание игр"></a>ИСТОРИЧЕСКИЕ ИГРЫ</strong><nav aria-label="Основная навигация"><a href="index.html" aria-current="page">Расписание</a><a href="catalog.html">Наши игры</a><a href="parents.html">Родителям</a></nav></header>
 <section class="game-intro"><div class="intro-copy"><h1>История, которую<br>создаёшь ты</h1>
 <p>Возглавьте государство, ведите переговоры и принимайте решения, от которых зависит ход истории. Наши игры проходят вживую за большим столом с исторической картой и миниатюрами.</p>
-<a class="btn" href="how-to-play.html">Как проходят игры</a></div><img class="intro-photo" src="photos/catalog-1.jpg" alt="Игровое поле с миниатюрами"></section>
+<button class="btn intro-toggle" id="intro-toggle" type="button" aria-expanded="false" aria-controls="intro-details">Как проходят игры</button></div>
+<img class="intro-photo" src="photos/catalog-1.jpg" alt="Игровое поле с миниатюрами">
+<div class="intro-details" id="intro-details" hidden>
+<p>Участники получают роли и цели, изучают ситуацию на карте, договариваются друг с другом и принимают решения. Ведущий объясняет правила и помогает разобраться в ходе игры. Видео будет добавлено позже.</p>
+<a class="btn" href="#schedule">К расписанию</a>
+</div></section>
 <h2 class="schedule-title" id="schedule">Расписание</h2>
 <nav aria-label="Настройки расписания"><div class="view-switch"><button id="upcoming">Ближайшие игры</button><button id="annual">Календарь на год</button></div><select id="city" aria-label="Город"></select></nav>
 <section id="calendar" hidden aria-label="Календарь игр"><div class="calendar-panel"><div class="calendar-controls">
