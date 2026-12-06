@@ -21,6 +21,7 @@ footer.innerHTML = `
     </div>
     <nav class="footer-docs" aria-label="Документы">
       <a href="privacy.html">Политика конфиденциальности</a>
+      <a href="payment-info.html">Оплата и возврат</a>
       <a href="offer.html">Публичная оферта</a>
       <a href="consent.html">Согласие на обработку ПД</a>
     </nav>

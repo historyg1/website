@@ -65,25 +65,22 @@ function field(form, caption, name, value="", type="text") {
   input.name=name; input.value=value; input.required=true;
   label.append(input); form.append(label); return input;
 }
+modal.addEventListener("invalid", event => {
+  event.preventDefault();
+  const input = event.target;
+  if (input !== input.form?.querySelector(":invalid")) return;
+  const label = input.labels?.[0]?.firstChild?.textContent || "Значение";
+  let message = "Проверьте поле «" + label + "».";
+  if (input.validity.valueMissing) message = "Заполните поле «" + label + "».";
+  else if (input.type === "email") message = "Введите электронную почту, например name@example.ru.";
+  else if (input.name === "time") message = "Введите время от 00:00 до 23:59.";
+  $("notice").textContent = message;
+  input.focus();
+}, true);
+modal.addEventListener("input", () => { $("notice").textContent = ""; });
+
 function signup(g) {
-  openBox("Запись на игру «"+g.title+"»");
-  const key="historical-games:booking:"+g.id;
-  const form=el("form");
-  $("body").append(el("p",when(g)+" · "+price(g)),el("p","Пробная запись хранится в этом браузере. Организатор её не получает."),form);
-  try {
-    if(localStorage.getItem(key)){
-      form.append(el("p","Вы записаны в этом браузере."),button("Отменить запись",()=>{localStorage.removeItem(key); signup(g);}));
-      return;
-    }
-  } catch { $("notice").textContent="Хранилище браузера недоступно."; return; }
-  const name=field(form,"Имя участника","name");
-  form.append(el("button","Подтвердить запись"));
-  form.onsubmit=e=>{
-    e.preventDefault();
-    if(!name.value.trim()){name.focus();return;}
-    try {localStorage.setItem(key,name.value.trim());signup(g);}
-    catch {$("notice").textContent="Не удалось сохранить запись.";}
-  };
+  location.assign("booking.html?game="+encodeURIComponent(g.id));
 }
 let annual = false;
 let displayedMonth = "";
@@ -203,7 +200,7 @@ $("admin").onclick=event=>{
       const data=JSON.parse(raw.trim().replace(/^window\.schedule\s*=\s*/,"").replace(/;$/,""));
       games=data;sha=file.sha;branch=info.default_branch;token=credential;
       input.value="";$("modal").close();render();
-    }catch(err){$("notice").textContent=err.message;}finally{submit.disabled=false;}
+    }catch(err){$("notice").textContent=err instanceof TypeError?"Не удалось связаться с сервером. Проверьте интернет-соединение.":err.message;}finally{submit.disabled=false;}
   };
 };
 function edit(g){
@@ -266,6 +263,10 @@ function edit(g){
       upload.type="file";upload.accept="image/jpeg,image/png,image/webp,image/gif";
       upload.className="upload-input";upload.setAttribute("aria-label","Выбрать фото");
       uploadLabel.append(upload);
+      uploadLabel.tabIndex=0;
+      uploadLabel.setAttribute("role","button");
+      uploadLabel.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();upload.click();}};
+      upload.tabIndex=-1;
       form.append(uploadLabel,photoStatus);
       const selectFile=file=>{
         if(!file)return;
@@ -282,12 +283,14 @@ function edit(g){
         photoStatus.after(preview);
       };
       upload.onchange=()=>selectFile(upload.files[0]);
-      input.addEventListener("dragover",event=>{event.preventDefault();input.classList.add("is-dragging");});
-      input.addEventListener("dragleave",()=>input.classList.remove("is-dragging"));
-      input.addEventListener("drop",event=>{
-        event.preventDefault();input.classList.remove("is-dragging");
+      for(const zone of [input,uploadLabel]) {
+      zone.addEventListener("dragover",event=>{event.preventDefault();zone.classList.add("is-dragging");});
+      zone.addEventListener("dragleave",()=>zone.classList.remove("is-dragging"));
+      zone.addEventListener("drop",event=>{
+        event.preventDefault();zone.classList.remove("is-dragging");
         selectFile(event.dataTransfer.files[0]);
       });
+      }
     }
   }
   form.append(el("button",g.id?"Сохранить расписание":"Создать расписание"));
@@ -308,7 +311,7 @@ function edit(g){
       const encoded=btoa(Array.from(new TextEncoder().encode(content),v=>String.fromCharCode(v)).join(""));
       const result=await api("/contents/games.js",token,{method:"PUT",body:JSON.stringify({message:"Обновить расписание игр",content:encoded,branch,sha})});
       sha=result.content.sha;games=next;$("modal").close();render();
-    }catch(err){$("notice").textContent=err.message;}finally{$("body").inert=false;$("closeModal").disabled=false;}
+    }catch(err){$("notice").textContent=err instanceof TypeError?"Не удалось связаться с сервером. Проверьте интернет-соединение.":err.message;}finally{$("body").inert=false;$("closeModal").disabled=false;}
   }
   form.onsubmit=e=>{
     e.preventDefault();
