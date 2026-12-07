@@ -58,15 +58,5 @@ window.schedule = [
     "photo": "photos/uploads/1796588246238-5a3b5063-09f5-48e3-a72a-490ec399ec38.jpg",
     "description": "описание",
     "id": "8c481d11-5ca4-4790-8d0a-032e7792d446"
-  },
-  {
-    "title": "йоу",
-    "date": "2026-12-18",
-    "time": "13:40",
-    "city": "Москва",
-    "price": 34567356,
-    "photo": "photos/uploads/1796588274217-e40c215c-f5bd-41dd-84f9-c48cb18f2f96.png",
-    "description": "7353567",
-    "id": "da394d40-4300-4de4-a81e-f8f3b909a0ab"
   }
 ];
