@@ -55,6 +55,7 @@ function photo(g) {
   img.src = g.photo; return img;
 }
 function details(g) {
+  if (annual) showCalendarPhoto(g);
   openBox(g.title);
   $("body").append(photo(g),el("p",g.description),el("p",when(g)),el("p",price(g)),button("Записаться",()=>signup(g),true));
 }
@@ -84,12 +85,18 @@ function signup(g) {
 }
 let annual = false;
 let displayedMonth = "";
-const calendarPhoto = 1 + Math.floor(Math.random() * 6);
-document.querySelector(".calendar-photo").style.setProperty("--calendar-image", 'url("photos/catalog-' + calendarPhoto + '.jpg")');
+const defaultPhoto = "photos/catalog-1.jpg";
+const calendarImage = document.querySelector(".calendar-photo img");
+function showCalendarPhoto(game) {
+  const source = game?.photo || defaultPhoto;
+  if (calendarImage.getAttribute("src") !== source) calendarImage.src = source;
+}
+calendarImage.onerror = () => showCalendarPhoto();
 let dateFilter = "";
 const monthLabel = new Intl.DateTimeFormat("ru-RU", {month:"long", year:"numeric"});
 const pad = number => String(number).padStart(2,"0");
 function drawCalendar(events, today) {
+  showCalendarPhoto(events.find(game => game.date === dateFilter));
   if (!displayedMonth) {
     const first = events.find(g => g.date >= today) || events[0];
     displayedMonth = (first?.date || today).slice(0,7);
@@ -143,7 +150,7 @@ function render() {
       const row = el("article");
       const date = new Date(g.date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
       row.append(el("small",date+" · "+g.time),el("strong",g.title),el("span",g.city),el("small",price(g)),button("Подробнее",()=>details(g)));
-      if(token) row.append(button("Редактировать",()=>edit(g),false,"✎"));
+      if(token) row.append(adminButtons(g));
       $("cards").append(row);
       continue;
     }
@@ -151,7 +158,7 @@ function render() {
     const card=el("article"), actions=el("div");
     actions.className="actions";
     actions.append(button("Подробнее",()=>details(g)),button("Записаться",()=>signup(g),true));
-    if(token) actions.append(button("Редактировать",()=>edit(g),false,"✎"));
+    if(token) actions.append(adminButtons(g));
     card.append(photo(g),el("h2",g.title),el("p",when(g)),el("p",price(g)),actions);
     $("cards").append(card);
   }
@@ -203,6 +210,37 @@ $("admin").onclick=event=>{
     }catch(err){$("notice").textContent=err instanceof TypeError?"Не удалось связаться с сервером. Проверьте интернет-соединение.":err.message;}finally{submit.disabled=false;}
   };
 };
+async function saveSchedule(buildSchedule) {
+    $("body").inert=true;
+    $("closeModal").disabled=true;
+    try {
+      const next = await buildSchedule();
+      const content="window.schedule = "+JSON.stringify(next,null,2)+";\n";
+      const encoded=btoa(Array.from(new TextEncoder().encode(content),v=>String.fromCharCode(v)).join(""));
+      const result=await api("/contents/games.js",token,{method:"PUT",body:JSON.stringify({message:"Обновить расписание игр",content:encoded,branch,sha})});
+      sha=result.content.sha;games=next;$("modal").close();render();
+    }catch(err){$("notice").textContent=err instanceof TypeError?"Не удалось связаться с сервером. Проверьте интернет-соединение.":err.message;}finally{$("body").inert=false;$("closeModal").disabled=false;}
+  }
+
+function confirmRemoval(game, cancelAction) {
+  openBox("Подтвердите");
+  const actions = el("div");
+  actions.className = "actions";
+  const remove = button("Удалить", () => saveSchedule(() => games.filter(item => item.id !== game.id)));
+  remove.className = "danger";
+  const cancel = button("Отменить", cancelAction);
+  actions.append(remove, cancel);
+  $("body").append(el("p","Вы точно хотите удалить «"+game.title+"» из общего расписания?"), actions);
+  cancel.focus();
+}
+function adminButtons(game) {
+  const remove = button("Удалить", () => confirmRemoval(game, () => modal.close()));
+  remove.className = "danger";
+  const controls = el("div");
+  controls.className = "admin-actions";
+  controls.append(button("Редактировать", () => edit(game), false, "✎"), remove);
+  return controls;
+}
 function edit(g){
   openBox(g.id?"Изменить игру":"Добавить игру");
   const form=el("form");$("body").append(form);
@@ -294,25 +332,6 @@ function edit(g){
     }
   }
   form.append(el("button",g.id?"Сохранить расписание":"Создать расписание"));
-  async function save(next, deleting=false){
-    $("body").inert=true;
-    $("closeModal").disabled=true;
-    try{
-      if(photoFile && !deleting){
-        photoStatus.textContent="Загружаю фото в репозиторий…";
-        const extension={ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" }[photoFile.type];
-        const path="photos/uploads/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;
-        const bytes=new Uint8Array(await photoFile.arrayBuffer());
-        const encodedPhoto=btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(""));
-        await api("/contents/"+path,token,{method:"PUT",body:JSON.stringify({message:"Добавить фото игры",content:encodedPhoto,branch})});
-        next=next.map(item=>item.id===g.id||(!g.id&&item.id===next[next.length-1].id)?{...item,photo:path}:item);
-      }
-      const content="window.schedule = "+JSON.stringify(next,null,2)+";\n";
-      const encoded=btoa(Array.from(new TextEncoder().encode(content),v=>String.fromCharCode(v)).join(""));
-      const result=await api("/contents/games.js",token,{method:"PUT",body:JSON.stringify({message:"Обновить расписание игр",content:encoded,branch,sha})});
-      sha=result.content.sha;games=next;$("modal").close();render();
-    }catch(err){$("notice").textContent=err instanceof TypeError?"Не удалось связаться с сервером. Проверьте интернет-соединение.":err.message;}finally{$("body").inert=false;$("closeModal").disabled=false;}
-  }
   form.onsubmit=e=>{
     e.preventDefault();
     const item={...Object.fromEntries(new FormData(form)),id:g.id||crypto.randomUUID()};
@@ -321,24 +340,26 @@ function edit(g){
     const knownCity=["Москва","Санкт-Петербург",...games.map(game=>game.city)].find(city=>city.localeCompare(item.city,"ru",{sensitivity:"accent"})===0);
     if(knownCity) item.city=knownCity;
     if(photoFile)item.photo="";
-    save(g.id?games.map(old=>old.id===g.id?item:old):[...games,item]);
+    saveSchedule(async () => {
+      let next = g.id ? games.map(old => old.id === g.id ? item : old) : [...games,item];
+      if(photoFile){
+        photoStatus.textContent="Загружаю фото в репозиторий…";
+        const extension={ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif" }[photoFile.type];
+        const path="photos/uploads/"+Date.now()+"-"+crypto.randomUUID()+"."+extension;
+        const bytes=new Uint8Array(await photoFile.arrayBuffer());
+        const encodedPhoto=btoa(Array.from(bytes,value=>String.fromCharCode(value)).join(""));
+        await api("/contents/"+path,token,{method:"PUT",body:JSON.stringify({message:"Добавить фото игры",content:encodedPhoto,branch})});
+        next=next.map(item=>item.id===g.id||(!g.id&&item.id===next[next.length-1].id)?{...item,photo:path}:item);
+      }
+      return next;
+    });
   };
   if(g.id){
-    const remove = button("Удалить игру",()=>{
-      openBox("Подтвердите");
-      const actions = el("div");
-      actions.className = "actions";
-      const confirmDelete = button("Удалить",()=>save(games.filter(old=>old.id!==g.id),true));
-      confirmDelete.className = "danger";
-      const cancel = button("Отменить",()=>{
-        openBox("Изменить игру");
-        $("body").append(form);
-        remove.focus();
-      });
-      actions.append(confirmDelete,cancel);
-      $("body").append(el("p","Вы точно хотите удалить «"+g.title+"» из общего расписания?"),actions);
-      cancel.focus();
-    });
+    const remove = button("Удалить игру",()=>confirmRemoval(g,()=>{
+      openBox("Изменить игру");
+      $("body").append(form);
+      remove.focus();
+    }));
     remove.className = "danger";
     form.append(remove);
   }

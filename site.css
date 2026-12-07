@@ -102,10 +102,11 @@ article .actions { padding-top: 14px; border-top: 1px solid var(--line); }
     display: grid;
     padding: 15px;
   }
-  .calendar-photo::before {
-    content: "";
+  .calendar-photo { position: relative; }
+  .calendar-photo img {
+    position: absolute; inset: 15px; width: calc(100% - 30px); height: calc(100% - 30px);
     border-radius: 11px;
-    background: var(--calendar-image) center / cover no-repeat;
+    object-fit: cover;
   }
 }
 #days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); grid-template-rows: auto repeat(6, 42px); text-align: center; gap: 3px; margin-block: 12px; }
@@ -189,3 +190,14 @@ textarea { min-height: 90px; }
 .order-layout label { display: grid; gap: 6px; }
 .order-layout form p { margin: 0; color: var(--muted); }
 @media(max-width:760px){.order-layout{grid-template-columns:1fr}}
+
+.participants, .participants fieldset { display: grid; gap: 12px; }
+.participants fieldset { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.participants legend { padding: 0 6px; }
+.participants button { justify-self: start; }
+.order-layout .receipt-mode { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.receipt-mode input { width: 18px; height: 18px; accent-color: var(--accent); }
+.order-layout [hidden] { display: none; }
+
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+article .actions > .admin-actions { flex-basis: 100%; }
