@@ -1,10 +1,25 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const introToggle = $("intro-toggle");
+const motionAllowed = matchMedia("(prefers-reduced-motion: no-preference)");
+let introAnimation;
 introToggle.onclick = () => {
   const details = $("intro-details");
-  details.hidden = !details.hidden;
-  introToggle.setAttribute("aria-expanded", String(!details.hidden));
+  const opening = introToggle.getAttribute("aria-expanded") !== "true";
+  const height = details.getBoundingClientRect().height;
+  introAnimation?.cancel();
+  introToggle.setAttribute("aria-expanded", String(opening));
+  details.inert = !opening;
+  details.hidden = false;
+  if (!motionAllowed.matches || !details.animate) {
+    details.hidden = !opening;
+    return;
+  }
+  introAnimation = details.animate([
+    {height: height + "px", opacity: opening && !height ? 0 : 1},
+    {height: (opening ? details.scrollHeight + 1 : 0) + "px", opacity: opening ? 1 : 0}
+  ], {duration: 220, easing: "ease-out"});
+  introAnimation.onfinish = () => { details.hidden = !opening; };
 };
 const repo = "https://api.github.com/repos/historyg1/website";
 let games = window.schedule, token = "", sha = "", branch = "";
@@ -87,6 +102,9 @@ let annual = false;
 let displayedMonth = "";
 const defaultPhoto = "photos/catalog-1.jpg";
 const calendarImage = document.querySelector(".calendar-photo img");
+calendarImage.onload = () => {
+  if (motionAllowed.matches) calendarImage.animate([{opacity: 0.45}, {opacity: 1}], 180);
+};
 function showCalendarPhoto(game) {
   const source = game?.photo || defaultPhoto;
   if (calendarImage.getAttribute("src") !== source) calendarImage.src = source;
@@ -111,6 +129,11 @@ function drawCalendar(events, today) {
   $("fullYear").setAttribute("aria-pressed",String(!dateFilter));
   $("fullMonth").setAttribute("aria-pressed",String(dateFilter===displayedMonth));
   const days = $("days");
+  if (days.dataset.month && days.dataset.month !== displayedMonth && motionAllowed.matches) {
+    const offsetX = displayedMonth > days.dataset.month ? 10 : -10;
+    days.animate([{transform: "translateX("+offsetX+"px)", opacity: 0.6}, {transform: "none", opacity: 1}], {duration: 170, easing: "ease-out"});
+  }
+  days.dataset.month = displayedMonth;
   days.replaceChildren(...["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d => el("small",d)));
   const offset = (new Date(year, month-1, 1).getDay()+6)%7;
   for(let i=0;i<offset;i++) days.append(el("span"));

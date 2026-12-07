@@ -201,3 +201,52 @@ textarea { min-height: 90px; }
 
 .admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 article .actions > .admin-actions { flex-basis: 100%; }
+
+/* Motion is optional: all controls keep their native behaviour without it. */
+@keyframes surface-in {
+  from { opacity: .35; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  #schedule { scroll-margin-top: 20px; }
+  :where(button, .btn, a, input, select, textarea) {
+    transition: background-color 150ms ease, border-color 150ms ease,
+      color 150ms ease, box-shadow 150ms ease, scale 120ms ease;
+  }
+  :where(button, .btn):active:not(:disabled) { scale: .98; }
+  .intro-toggle::after { transition: transform 200ms ease; }
+  .intro-details { overflow: clip; }
+  main > h1, .game-intro, #calendar:not([hidden]), .catalog article,
+  #cards article, .participants fieldset, .order-summary, .order-layout form,
+  #body > form, #body > p:first-child {
+    animation: surface-in 200ms ease-out;
+  }
+  @media (hover: hover) {
+    #cards article, .catalog article {
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    #cards article:hover, .catalog article:hover {
+      border-color: #b1cde3;
+      box-shadow: 0 6px 20px rgb(46 83 119 / 9%);
+    }
+  }
+  @supports (transition-behavior: allow-discrete) {
+    dialog {
+      opacity: 0;
+      translate: 0 6px;
+      transition: opacity 160ms ease, translate 160ms ease,
+        overlay 160ms allow-discrete, display 160ms allow-discrete;
+    }
+    dialog[open] { opacity: 1; translate: 0; }
+    dialog::backdrop {
+      opacity: 0;
+      transition: opacity 160ms ease, overlay 160ms allow-discrete, display 160ms allow-discrete;
+    }
+    dialog[open]::backdrop { opacity: 1; }
+    @starting-style {
+      dialog[open] { opacity: 0; translate: 0 6px; }
+      dialog[open]::backdrop { opacity: 0; }
+    }
+  }
+}
