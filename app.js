@@ -2,25 +2,55 @@
 const $ = id => document.getElementById(id);
 const introToggle = $("intro-toggle");
 const motionAllowed = matchMedia("(prefers-reduced-motion: no-preference)");
-let introAnimation;
 introToggle.onclick = () => {
-  const details = $("intro-details");
   const opening = introToggle.getAttribute("aria-expanded") !== "true";
-  const height = details.getBoundingClientRect().height;
-  introAnimation?.cancel();
   introToggle.setAttribute("aria-expanded", String(opening));
-  details.inert = !opening;
-  details.hidden = false;
-  if (!motionAllowed.matches || !details.animate) {
-    details.hidden = !opening;
-    return;
-  }
-  introAnimation = details.animate([
-    {height: height + "px", opacity: opening && !height ? 0 : 1},
-    {height: (opening ? details.scrollHeight + 1 : 0) + "px", opacity: opening ? 1 : 0}
-  ], {duration: 220, easing: "ease-out"});
-  introAnimation.onfinish = () => { details.hidden = !opening; };
+  $("intro-details").inert = !opening;
 };
+
+function animateHeadline() {
+  const heading = document.querySelector(".intro-copy h1");
+  const phrases = ["История, которую\nсоздаёшь ты", "Твоя эпоха.\nТвой ход.", "Союзы рождаются\nза столом"];
+  heading.setAttribute("aria-label", phrases[0].replace("\n", " "));
+  heading.replaceChildren();
+  // Reserve the tallest phrase at the current viewport and font size.
+  for (const phrase of phrases) {
+    const spacer = document.createElement("span");
+    spacer.textContent = phrase;
+    spacer.className = "headline-spacer";
+    spacer.setAttribute("aria-hidden", "true");
+    heading.append(spacer);
+  }
+  const line = document.createElement("span");
+  line.setAttribute("aria-hidden", "true");
+  heading.append(line);
+  let timer;
+  function start() {
+    clearTimeout(timer);
+    line.textContent = phrases[0];
+    if (!motionAllowed.matches || document.hidden) return;
+    let index = 0, length = phrases[0].length, deleting = true;
+    function tick() {
+      length += deleting ? -1 : 1;
+      line.textContent = phrases[index].slice(0, length);
+      let delay = deleting ? 35 : 70;
+      if (length === 0) {
+        index = (index + 1) % phrases.length;
+        deleting = false;
+        delay = 240;
+      } else if (length === phrases[index].length) {
+        deleting = true;
+        delay = 3200;
+      }
+      timer = setTimeout(tick, delay);
+    }
+    timer = setTimeout(tick, 3200);
+  }
+  motionAllowed.addEventListener("change", start);
+  document.addEventListener("visibilitychange", start);
+  start();
+}
+animateHeadline();
 const repo = "https://api.github.com/repos/historyg1/website";
 let games = window.schedule, token = "", sha = "", branch = "";
 function el(tag, value) {

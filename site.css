@@ -250,3 +250,57 @@ article .actions > .admin-actions { flex-basis: 100%; }
     }
   }
 }
+
+.game-intro { row-gap: 0; }
+.intro-details {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0;
+  border: 0;
+  align-self: start;
+}
+.intro-details[inert] { grid-template-rows: 0fr; opacity: 0; }
+.intro-clip { min-height: 0; overflow: hidden; }
+.intro-panel {
+  margin-top: clamp(22px,4vw,60px);
+  border-top: 1px solid #bdcfe1;
+  padding: 0 clamp(10px,3vw,40px) 18px;
+}
+.intro-copy h1 { display: grid; }
+.intro-copy h1 span { grid-area: 1 / 1; white-space: pre-line; overflow-wrap: anywhere; }
+.headline-spacer { visibility: hidden; }
+@media (max-width:760px) { .intro-photo { margin-top: 10px; } }
+.view-switch, .site-header .sliding-nav {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  text-align: center;
+  gap: 0;
+  max-width: 100%;
+}
+.view-switch::before, .sliding-nav::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 2);
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgb(40 67 95 / 12%);
+  z-index: -1;
+  transform: translateX(calc(var(--tab, 0) * 100%));
+}
+.view-switch:has(#annual[aria-pressed="true"]) { --tab: 1; }
+.sliding-nav::before { width: calc((100% - 6px) / 3); border-radius: 20px; }
+.view-switch button.primary, .site-header .sliding-nav a { background: transparent; box-shadow: none; }
+#city {
+  appearance: none;
+  padding-inline: 15px 39px;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23375873' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 15px center;
+}
+.site-footer { color: #35404d; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-details { transition: grid-template-rows 240ms ease, opacity 210ms ease; }
+  .view-switch::before, .sliding-nav::before { transition: transform 180ms ease-in-out; }
+}
