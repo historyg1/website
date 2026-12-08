@@ -130,8 +130,8 @@ small,#days small { color: var(--muted); }
 dialog { width: min(490px,94vw); max-height: 88vh; overflow: auto; padding: 25px; color: var(--ink); }
 .modal-heading { position: sticky; top: -25px; z-index: 1; background: white; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-block: 6px; margin-bottom: 14px; }
 .modal-heading h2 { margin: 0; }
-#closeModal { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; color: var(--accent); font: 26px/1 Arial,sans-serif; }
-#closeModal:is(:hover,:focus-visible) { background: var(--accent); color: white; }
+.dialog-close { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 14px; background: white; color: var(--accent); font: 26px/1 Arial,sans-serif; }
+.modal-heading h2:focus, .menu-heading h2:focus { outline: none; }
 button.danger { background: #ad3744; border-color: #ad3744; color: white; }
 button.danger:hover { background: #912d38; }
 dialog::backdrop { background: rgb(46 70 94 / 38%); backdrop-filter: blur(3px); }
@@ -347,16 +347,16 @@ article .actions > .admin-actions { flex-basis: 100%; }
 @media (max-width: 760px) {
   main { padding-block: 12px 24px; }
   .mobile-menu-ready { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 12px; }
-  .mobile-menu-ready > nav { display: none; }
+  .site-header.mobile-menu-ready > nav { display: none; }
   .site-brand { flex-wrap: nowrap; gap: 9px; max-width: 240px; font-size: .83rem; line-height: 1.2; }
   .site-brand a { flex: none; min-height: 44px; align-items: center; }
   button, .btn, select { min-height: 44px; }
-  .menu-toggle, .menu-heading button { display: grid; place-items: center; width: 46px; padding: 0; border-radius: 14px; }
+  .menu-toggle { display: grid; place-items: center; width: 46px; padding: 0; border-radius: 14px; }
   .menu-toggle span { width: 20px; height: 2px; background: var(--accent); box-shadow: 0 -6px var(--accent), 0 6px var(--accent); }
   #mobile-menu { inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; background: #f5f8fc; padding: max(16px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom)); }
   .menu-heading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
   .menu-heading h2 { margin: 0; font-size: 24px; }
-  .menu-heading button { color: var(--accent); font-size: 26px; }
+
   #mobile-menu nav { display: grid; gap: 8px; margin-top: 24px; }
   #mobile-menu nav a { display: flex; align-items: center; min-height: 64px; padding: 12px 18px; border-radius: 14px; color: var(--ink); font-size: 22px; text-decoration: none; }
   #mobile-menu nav a:is([aria-current],:active,:focus-visible) { background: var(--wash); color: var(--accent); }
@@ -386,7 +386,7 @@ article .actions > .admin-actions { flex-basis: 100%; }
   .order-layout .receipt-mode { min-height: 44px; }
   dialog:not(#mobile-menu) { max-height: calc(100dvh - 24px); width: min(490px,calc(100% - 20px)); padding: 16px; overscroll-behavior: contain; }
   .modal-heading { top: -16px; align-items: center; }
-  #closeModal { width: 44px; height: 44px; }
+
   .footer-docs { align-items: stretch; gap: 0; }
   .footer-docs a, .footer-bottom #admin, .footer-schedule { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-bottom { gap: 4px 10px; }

@@ -5,7 +5,7 @@
   const menu = document.createElement("dialog");
   menu.id = "mobile-menu";
   menu.setAttribute("aria-labelledby", "menu-title");
-  menu.innerHTML = '<div class="menu-heading"><h2 id="menu-title">Меню</h2><button type="button" aria-label="Закрыть меню" autofocus>×</button></div>';
+  menu.innerHTML = '<div class="menu-heading"><h2 id="menu-title" tabindex="-1" autofocus>Меню</h2><button class="dialog-close" type="button" aria-label="Закрыть меню">×</button></div>';
   menu.append(nav.cloneNode(true));
   document.body.append(menu);
   const toggle = document.createElement("button");
