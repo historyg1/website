@@ -1,6 +1,31 @@
 (() => {
   const nav = document.querySelector(".site-header nav");
   const links = Array.from(nav.querySelectorAll("a"));
+  const mobile = matchMedia("(max-width: 760px)");
+  const menu = document.createElement("dialog");
+  menu.id = "mobile-menu";
+  menu.setAttribute("aria-labelledby", "menu-title");
+  menu.innerHTML = '<div class="menu-heading"><h2 id="menu-title">Меню</h2><button type="button" aria-label="Закрыть меню" autofocus>×</button></div>';
+  menu.append(nav.cloneNode(true));
+  document.body.append(menu);
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "menu-toggle";
+  toggle.setAttribute("aria-label", "Открыть меню");
+  toggle.setAttribute("aria-haspopup", "dialog");
+  toggle.setAttribute("aria-controls", menu.id);
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.innerHTML = '<span aria-hidden="true"></span>';
+  nav.after(toggle);
+  nav.parentElement.classList.add("mobile-menu-ready");
+  toggle.onclick = () => {
+    menu.showModal();
+    toggle.setAttribute("aria-expanded", "true");
+  };
+  menu.querySelector("button").onclick = () => menu.close();
+  menu.onclose = () => toggle.setAttribute("aria-expanded", "false");
+  mobile.addEventListener("change", () => { if (!mobile.matches && menu.open) menu.close(); });
+  window.addEventListener("pagehide", () => { if (menu.open) menu.close(); });
   const current = links.findIndex(link => link.hasAttribute("aria-current"));
   if (current < 0) return;
   const select = index => nav.style.setProperty("--tab", index);

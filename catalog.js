@@ -38,18 +38,46 @@
       const tags = node("ul");
       tags.setAttribute("aria-label","Рекомендации");
       tags.append(node("li", game.grade), node("li", game.age), node("li", game.players + " человек"));
-      const details = node("details");
-      const summary = node("summary","Подробнее");
-      summary.setAttribute("aria-label", "Подробнее об игре «" + game.title + "»");
-      details.append(summary, node("p", game.details));
-      card.append(image, copy, tags, details);
+      const details = button("Подробнее", () => showGame(game));
+      details.setAttribute("aria-label", "Подробнее об игре «" + game.title + "»");
+      details.setAttribute("aria-haspopup", "dialog");
+      const footer = node("div", undefined, "epoch-footer");
+      footer.append(tags, details);
+      card.append(image, copy);
       if (session) {
         const actions = node("div", undefined, "actions");
         actions.append(button("Редактировать", () => edit(game)), button("Удалить", () => confirmDelete(game), "danger"));
         card.append(actions);
       }
+      card.append(footer);
       byId(game.kind === "camp" ? "camps" : "epochs").append(card);
     }
+  }
+
+  function showGame(game) {
+    open(game.title);
+    body.append(node("p", game.details));
+    const panel = node("section", undefined, "epoch-session");
+    panel.append(node("h3", "Ближайшая дата"));
+    const titleKey = title => title.trim().toLocaleLowerCase("ru").replace(/\s+/g, " ");
+    const start = event => Date.parse(event.date + "T" + event.time + ":00+03:00");
+    const now = Date.now();
+    const next = window.schedule
+      .filter(event => titleKey(event.title) === titleKey(game.title) && start(event) >= now)
+      .sort((a, b) => start(a) - start(b))[0];
+    if (next) {
+      const day = new Date(start(next)).toLocaleDateString("ru-RU", {
+        day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Moscow"
+      });
+      const price = Number(next.price).toLocaleString("ru-RU") + " ₽";
+      panel.append(node("p", [day, next.time, next.city, price].join(" · ")));
+      const signup = node("a", "Записаться", "btn primary");
+      signup.href = "booking.html?game=" + encodeURIComponent(next.id);
+      panel.append(signup);
+    } else {
+      panel.append(node("p", "Ближайшая дата пока не назначена."));
+    }
+    body.append(panel);
   }
 
   function open(title) {
