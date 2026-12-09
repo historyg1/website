@@ -399,3 +399,26 @@ article .actions > .admin-actions { flex-basis: 100%; }
   .calendar-controls > button { flex: 1; }
   .calendar-controls .month-arrows { gap: 3px; }
 }
+
+.channel-invite {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  margin-top: clamp(32px, 6vw, 72px);
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 20px;
+  background: #e3effa;
+}
+.channel-invite img {
+  width: 30%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.channel-invite h2 { margin: 0; }
+.channel-invite p { max-width: 46ch; margin: 12px 0 20px; }
+@media (max-width: 620px) {
+  .channel-invite { flex-direction: column; align-items: stretch; }
+  .channel-invite img { width: 100%; aspect-ratio: 2 / 1; }
+  .channel-invite .btn { display: flex; justify-content: center; min-height: 44px; }
+}
