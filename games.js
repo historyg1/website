@@ -39,5 +39,16 @@ window.schedule = [
     "photo": "photos/game-5.jpg",
     "description": "Серия коротких партий с ведущим. Участники познакомятся с разными эпохами и выберут сценарий для общей игры.",
     "id": "g5"
+  },
+  {
+    "title": "2",
+    "date": "2026-12-23",
+    "time": "12:34",
+    "city": "Москва",
+    "price": 2134,
+    "capacity": 2,
+    "photo": "photos/uploads/1796930248558-cc52d1a2-1244-443a-be1a-bb35a858bc2f.jpg",
+    "description": "1234",
+    "id": "dd1b184e-8084-47c9-bdf0-b609ffe1429b"
   }
 ];
