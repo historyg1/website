@@ -41,7 +41,7 @@ window.schedule = [
     "id": "g5"
   },
   {
-    "title": "2",
+    "title": "23452345",
     "date": "2026-12-23",
     "time": "12:34",
     "city": "Москва",
