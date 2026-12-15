@@ -50,5 +50,15 @@ window.schedule = [
     "photo": "photos/uploads/1796930248558-cc52d1a2-1244-443a-be1a-bb35a858bc2f.jpg",
     "description": "1234",
     "id": "dd1b184e-8084-47c9-bdf0-b609ffe1429b"
+  },
+  {
+    "title": "Игра",
+    "date": "2026-12-19",
+    "time": "12:33",
+    "city": "Санкт-Петербург",
+    "price": 1234,
+    "photo": "photos/uploads/1797359488672-d0f2d3f9-34a5-4729-86cb-b6bca9e94c47.jpg",
+    "description": "123",
+    "id": "82100e6f-b118-4249-a92b-4a68f35351a7"
   }
 ];
